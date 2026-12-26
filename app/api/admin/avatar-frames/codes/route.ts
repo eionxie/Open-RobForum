@@ -1,0 +1,11 @@
+import {randomBytes} from "node:crypto";
+import {NextRequest,NextResponse} from "next/server";
+import {adminUser} from "@/lib/auth";
+import {db} from "@/lib/db";
+
+export const runtime="nodejs";
+async function list(){return await db.query(`SELECT c.code,c.frame_id AS "frameId",f.name AS "frameName",c.max_uses AS "maxUses",c.uses,c.expires_at AS "expiresAt",c.enabled,c.created_at AS "createdAt" FROM avatar_frame_codes c JOIN avatar_frames f ON f.id=c.frame_id ORDER BY c.created_at DESC`)}
+export async function GET(request:NextRequest){if(!await adminUser(request))return NextResponse.json({error:"无权访问"},{status:403});return NextResponse.json({codes:await list()})}
+export async function POST(request:NextRequest){const admin=await adminUser(request);if(!admin)return NextResponse.json({error:"无权访问"},{status:403});const body=await request.json().catch(()=>null) as Record<string,unknown>|null;const frameId=String(body?.frameId||"");if(!await db.prepare("SELECT 1 FROM avatar_frames WHERE id=?").get(frameId))return NextResponse.json({error:"头像框不存在"},{status:404});const code=String(body?.code||randomBytes(6).toString("hex")).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,24);await db.prepare("INSERT INTO avatar_frame_codes(code,frame_id,max_uses,expires_at,created_by,created_at) VALUES (?,?,?,?,?,?)").run(code,frameId,Math.max(1,Math.min(Number(body?.maxUses)||1,100000)),body?.expiresAt?String(body.expiresAt):null,admin.id,new Date().toISOString());return NextResponse.json({codes:await list(),code},{status:201})}
+export async function PATCH(request:NextRequest){if(!await adminUser(request))return NextResponse.json({error:"无权访问"},{status:403});const body=await request.json().catch(()=>null) as {code?:string;enabled?:boolean}|null;await db.prepare("UPDATE avatar_frame_codes SET enabled=? WHERE code=?").run(body?.enabled?1:0,String(body?.code||""));return NextResponse.json({codes:await list()})}
+export async function DELETE(request:NextRequest){if(!await adminUser(request))return NextResponse.json({error:"无权访问"},{status:403});await db.prepare("DELETE FROM avatar_frame_codes WHERE code=?").run(request.nextUrl.searchParams.get("code")||"");return NextResponse.json({codes:await list()})}
