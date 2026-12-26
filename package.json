@@ -1,6 +1,7 @@
 {
   "name": "robforum",
   "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "scripts": {
     "dev": "set \"NEXT_TEST_WASM=1\"&& set \"NEXT_TEST_WASM_DIR=%CD%\\node_modules\\@next\\swc-wasm-nodejs\"&& next dev",

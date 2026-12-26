@@ -1,6 +1,6 @@
 # Open-RobForum
 
-RobForum 是一个面向 Roblox 玩家的开源中文社区，提供帖子、关注、私信和社区管理功能。项目使用 Next.js、React、TypeScript 和 PostgreSQL。
+RobForum 是一个面向 Roblox 玩家的源码公开中文社区，提供帖子、关注、私信和社区管理功能。项目使用 Next.js、React、TypeScript 和 PostgreSQL。
 
 ## 功能
 
@@ -67,4 +67,6 @@ npm run start:linux
 
 ## 许可证
 
-本项目按照 [GNU AGPL v3.0](LICENSE) 开源。
+本项目依据 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE) 提供源代码。符合许可条件的使用者可以使用、修改和分发本项目，具体授权范围以 LICENSE 原文为准。
+
+此前按照 AGPL-3.0 许可发布的版本继续适用其原有许可条款。
